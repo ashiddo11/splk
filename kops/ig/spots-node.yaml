@@ -1,0 +1,28 @@
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: nodes-spot
+  labels:
+    kops.k8s.io/cluster: csv-processor.k8s.local
+
+spec:
+  role: Node
+  machineType: t3.medium
+  minSize: 0
+  maxSize: 3
+
+  nodeLabels:
+    lifecycle: spot
+
+  mixedInstancesPolicy:
+    instances:
+      - t3.medium
+      - t3a.medium
+
+    onDemandBase: 0
+    onDemandAboveBase: 0
+    spotAllocationStrategy: capacity-optimized
+
+  subnets:
+    - eu-west-1a
+    - eu-west-1b

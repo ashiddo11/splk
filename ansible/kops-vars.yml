@@ -1,0 +1,5 @@
+cluster_name: csv-processor.k8s.local
+kops_state_store: s3://csv-processor-kops-state
+upload_bucket: csv-processor-files
+apply_cluster_changes: false
+aws_region: eu-west-1

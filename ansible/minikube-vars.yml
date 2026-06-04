@@ -1,0 +1,4 @@
+minio_bucket: csv-files
+minio_endpoint: http://minio:9000
+minio_access_key: minioadmin
+minio_secret_key: minioadmin

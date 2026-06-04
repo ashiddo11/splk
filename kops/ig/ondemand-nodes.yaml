@@ -1,0 +1,19 @@
+apiVersion: kops.k8s.io/v1alpha2
+kind: InstanceGroup
+metadata:
+  name: nodes-ondemand
+  labels:
+    kops.k8s.io/cluster: csv-processor.k8s.local
+
+spec:
+  role: Node
+  machineType: t3.medium
+  minSize: 1
+  maxSize: 3
+
+  nodeLabels:
+    lifecycle: ondemand
+
+  subnets:
+    - eu-west-1a
+    - eu-west-1b

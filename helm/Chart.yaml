@@ -1,0 +1,6 @@
+apiVersion: v2
+name: csv-processor
+description: Flask CSV processor with an Nginx sidecar
+version: 0.1.0
+appVersion: "1.0.0"
+type: application

@@ -1,0 +1,57 @@
+- hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - minikube-vars.yml
+
+  tasks:
+    - name: start minikube
+      ansible.builtin.command:
+        cmd: minikube start
+      register: minikube_start
+      changed_when: "'Done!' in minikube_start.stdout"
+
+    - name: deploy minio
+      kubernetes.core.k8s:
+        state: present
+        namespace: default
+        src: ./k8s/local/minio.yaml
+
+    - name: wait minio to settle
+      kubernetes.core.k8s_info:
+        api_version: apps/v1
+        kind: Deployment
+        name: minio
+        namespace: default
+      register: minio_deploy
+      until:
+        - minio_deploy.resources | length > 0
+        - minio_deploy.resources[0].status.readyReplicas | default(0) == 1
+      retries: 20
+      delay: 5
+
+    - name: create bucket in minio
+      ansible.builtin.command:
+        cmd: >
+          kubectl run minio-create-bucket
+          --image=minio/mc
+          --restart=Never
+          --rm
+          -i
+          --command --
+          /bin/sh -c
+          "mc alias set local http://minio:9000 {{ minio_access_key }} {{ minio_secret_key }} &&
+          mc mb --ignore-existing local/{{ minio_bucket }}"
+      changed_when: false
+
+    - name: Deploy app helm chart
+      kubernetes.core.helm:
+        name: csv-processor
+        chart_ref: ../helm
+        release_namespace: default
+        values_files:
+          - ../helm/values.yaml
+          - ../helm/values-minikube.yaml
+        state: present
+        wait: true

@@ -1,0 +1,7 @@
+app:
+  s3Endpoint: http://minio:9000
+  s3Bucket: csv-files
+  awsRegion: eu-west-1
+  s3CredentialsSecretName: minio-credentials
+  s3AccessKeySecretKey: root-user
+  s3SecretKeySecretKey: root-password

@@ -1,0 +1,55 @@
+replicas: 1
+
+nginx:
+  image: nginx:1.27-alpine
+  port: 8080
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30080
+
+app:
+  port: 5000
+  s3Endpoint: http://minio:9000
+  s3Bucket: csv-files
+  awsRegion: eu-west-1
+  createS3Secret: false
+  s3CredentialsSecretName: minio-credentials
+  s3AccessKeySecretKey: root-user
+  s3SecretKeySecretKey: root-password
+  s3AccessKey: minioadmin
+  s3SecretKey: minioadmin
+  image: docker.io/ashiddo11/csv-process:latest
+
+resources:
+  app:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+  nginx:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 70
+
+volumes:
+  staticFiles:
+    name: static-files
+    mountPathApp: /app/static
+    mountPathNginx: /usr/share/nginx/html/static
+
+  nginxConfig:
+    name: nginx-config
+    mountPath: /etc/nginx/nginx.conf

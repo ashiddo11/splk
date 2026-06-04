@@ -1,0 +1,54 @@
+- name: kops config
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars_files:
+    - kops-vars.yml
+
+  tasks:
+    - name: create kops state bucket
+      amazon.aws.s3_bucket:
+        name: "{{ kops_state_store | regex_replace('^s3://', '') }}"
+        state: present
+        region: '{{ aws_region }}'
+        versioning: true
+
+    - name: create upload bucket
+      amazon.aws.s3_bucket:
+        name: '{{ upload_bucket }}'
+        state: present
+        region: '{{ aws_region }}'
+
+    - name: s3 glacier 30 days rule
+      community.aws.s3_lifecycle:
+        name: '{{ upload_bucket }}'
+        rule_id: move-csv-files-to-glacier
+        prefix: files/
+        transition_days: 30
+        storage_class: glacier
+        status: enabled
+        state: present
+
+    - name: create cluster config
+      ansible.builtin.command:
+        cmd: kops replace -f ../kops/cluster.yaml --force
+      environment:
+        KOPS_STATE_STORE: '{{ kops_state_store }}'
+
+    - name: create instance groups
+      ansible.builtin.command:
+        cmd: kops replace -f ../kops/ig --force
+      environment:
+        KOPS_STATE_STORE: '{{ kops_state_store }}'
+
+    - name: deploy app helm chart
+      kubernetes.core.helm:
+        name: csv-processor
+        chart_ref: ../helm
+        release_namespace: default
+        values_files:
+          - ../helm/values.yaml
+          - ../helm/values-aws.yaml
+        state: present
+        wait: true

@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+app/.venv/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# macOS/editor noise
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Ansible local/runtime files
+*.retry
+.ansible/
+
+# Helm/package output
+*.tgz
+charts/
+
+# Local binaries/downloads
+app/minikube-*
+
+# Logs
+*.log

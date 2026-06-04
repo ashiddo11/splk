@@ -1,0 +1,26 @@
+apiVersion: kops.k8s.io/v1alpha2
+kind: Cluster
+metadata:
+  name: csv-processor.k8s.local
+
+spec:
+  cloudProvider: aws
+
+  networkCIDR: 10.0.0.0/16
+
+  subnets:
+    - name: eu-west-1a
+      zone: eu-west-1a
+      cidr: 10.0.1.0/24
+      type: Public
+
+    - name: eu-west-1b
+      zone: eu-west-1b
+      cidr: 10.0.2.0/24
+      type: Public
+
+  networking:
+    cilium: {}
+
+  clusterAutoscaler:
+    enabled: true

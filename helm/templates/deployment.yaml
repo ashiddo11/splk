@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{.Release.Name}}
+
+spec:
+  replicas: {{.Values.replicas}}
+
+  selector:
+    matchLabels:
+      app: {{.Release.Name}}
+
+  template:
+    metadata:
+      labels:
+        app: {{.Release.Name}}
+
+    spec:
+      initContainers:
+        - name: copy-static-files
+          image: {{.Values.app.image}}
+          imagePullPolicy: Always
+
+          command:
+            - sh
+            - -c
+            - cp -R /app/static/. /shared/static/ 2>/dev/null || true
+
+          volumeMounts:
+            - name: {{.Values.volumes.staticFiles.name}}
+              mountPath: /shared/static
+
+      containers:
+        - name: app
+          image: {{.Values.app.image}}
+          imagePullPolicy: Always
+
+          ports:
+            - containerPort: {{.Values.app.port}}
+
+          resources:
+{{ toYaml .Values.resources.app | indent 12 }}
+
+          envFrom:
+            - configMapRef:
+                name: {{.Release.Name}}-config
+
+          {{- if .Values.app.s3CredentialsSecretName }}
+          env:
+            - name: S3_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.app.s3CredentialsSecretName }}
+                  key: {{ .Values.app.s3AccessKeySecretKey }}
+
+            - name: S3_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.app.s3CredentialsSecretName }}
+                  key: {{ .Values.app.s3SecretKeySecretKey }}
+          {{- end }}
+
+          volumeMounts:
+            - name: {{.Values.volumes.staticFiles.name}}
+              mountPath: {{.Values.volumes.staticFiles.mountPathApp}}
+
+        - name: nginx
+          image: {{.Values.nginx.image}}
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - containerPort: {{.Values.nginx.port}}
+
+          resources:
+{{ toYaml .Values.resources.nginx | indent 12 }}
+
+          volumeMounts:
+            - name: {{.Values.volumes.nginxConfig.name}}
+              mountPath: {{.Values.volumes.nginxConfig.mountPath}}
+              subPath: nginx.conf
+
+            - name: {{.Values.volumes.staticFiles.name}}
+              mountPath: {{.Values.volumes.staticFiles.mountPathNginx}}
+              readOnly: true
+
+      volumes:
+        - name: {{.Values.volumes.nginxConfig.name}}
+          configMap:
+            name: {{.Release.Name}}-config
+
+        - name: {{.Values.volumes.staticFiles.name}}
+          emptyDir: {}

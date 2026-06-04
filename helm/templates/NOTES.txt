@@ -1,0 +1,5 @@
+1. Check the deployment:
+   kubectl get pods
+
+2. Open the application in Minikube:
+   minikube service {{ .Release.Name }} --url

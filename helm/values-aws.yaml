@@ -1,0 +1,5 @@
+app:
+  s3Endpoint: ""
+  s3Bucket: csv-processor-files
+  awsRegion: eu-west-1
+  s3CredentialsSecretName: ""
